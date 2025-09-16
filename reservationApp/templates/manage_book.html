@@ -1,0 +1,156 @@
+{% load customfilter %}
+{% load humanize %}
+
+<style>
+    body {
+        background-color: #f5f7fa; /* light gray background */
+        font-family: "Segoe UI", sans-serif;
+    }
+    .booking-box {
+        max-width: 600px;
+        margin: 30px auto;
+        background: #fff;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 5px 18px rgba(0,0,0,0.1);
+    }
+    .booking-header {
+        background: #0d6efd; /* bootstrap blue */
+        color: #fff;
+        text-align: center;
+        padding: 15px;
+        font-size: 22px;
+        font-weight: bold;
+    }
+    .booking-body {
+        padding: 25px;
+    }
+    label {
+        font-weight: 500;
+        margin-bottom: 5px;
+        display: block;
+        color: #333;
+    }
+    input[type="text"],
+    input[type="number"],
+    input[type="email"] {
+        width: 100%;
+        padding: 10px;
+        margin-bottom: 15px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        font-size: 15px;
+    }
+    input[readonly] {
+        background: #f9f9f9;
+        font-weight: bold;
+    }
+    #payable {
+        color: #28a745; /* green text for payable */
+        font-weight: bold;
+    }
+    .confirm-btn {
+        width: 100%;
+        padding: 12px;
+        background: #28a745; /* green */
+        border: none;
+        border-radius: 6px;
+        font-size: 18px;
+        font-weight: bold;
+        color: #fff;
+        cursor: pointer;
+        transition: 0.3s ease;
+    }
+    .confirm-btn:hover {
+        background: #218838;
+    }
+</style>
+
+<div class="booking-box">
+    <div class="booking-header">Confirm Your Booking</div>
+    <div class="booking-body">
+        <form id="book-form">
+            {% csrf_token %}
+            <input type="hidden" name="id" value="{{ book.id }}">
+            <input type="hidden" name="schedule" value="{{ schedule.id }}">
+            <input type="hidden" name="code" value="1">
+
+            <!-- Full Name -->
+            <label>Full Name</label>
+            <input type="text" name="name" id="name"
+                   value="{{ book.name|default:'' }}" required>
+
+            <!-- Selected Seats -->
+            <label>Selected Seats</label>
+            <input type="text" name="selected_seats" id="selected_seats"
+                   value="{{ selected_seats|join:','|default:'' }}" readonly>
+
+            <!-- Number of Seats + Fare -->
+            <div style="display: flex; gap: 10px;">
+                <div style="flex: 1;">
+                    <label>Number of Seats</label>
+                    <input type="number" name="seats" id="seats"
+                           max="{{ schedule.count_available|floatformat:0 }}"
+                           value="{{ selected_seats|length|default:0 }}" required>
+                </div>
+                <div style="flex: 1;">
+                    <label>Fare (per seat)</label>
+                    <input type="text" id="fare"
+                           value="{{ schedule.fare }}" readonly>
+                </div>
+            </div>
+
+            <!-- Payable Amount -->
+            <label>Payable Amount</label>
+            <input type="text" id="payable"
+                   value="{% if book.total_payable %}{{ book.total_payable }}{% else %}0.00{% endif %}" readonly>
+
+            <!-- Email -->
+            <label>Email</label>
+            <input type="email" name="email" id="email"
+                   value="{{ book.email|default:'' }}">
+
+            <!-- Submit -->
+            <button type="submit" class="confirm-btn">✅ CONFIRM BOOKING</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    function updatePayable() {
+        let fare = parseFloat(document.getElementById('fare').value) || 0;
+        let seats = parseInt(document.getElementById('seats').value) || 0;
+        let total = fare * seats;
+        document.getElementById('payable').value = total.toFixed(2);
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        updatePayable();
+        document.getElementById('seats').addEventListener('input', updatePayable);
+
+        document.getElementById('book-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            let formData = new FormData(this);
+
+            fetch("{% url 'save-book' %}", {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}'
+                }
+            }).then(response => response.json())
+              .then(resp => {
+                  console.log("Server Response:", resp); // ✅ Debugging
+                  if (resp.status === 'success') {
+                      alert("Booking Confirmed ✅");
+                      window.location.href = "{% url 'scheduled_trips' %}";
+                  } else {
+                      alert(resp.msg || "Error in booking ❌");
+                  }
+              }).catch((err) => {
+                  console.error("Fetch error:", err); // ✅ Debugging
+                  alert("Something went wrong ❌");
+              });
+        });
+    });
+</script>

@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% load customfilter %}
+
+{% block pageContent %}
+
+<!--Section: Content-->
+<section class="">
+    {% if user.id %}
+    <div class="row">
+        <div class="col-lg-4 col-md-4 col-sm-12 col-xs-12">
+            <div class="card rounded-0 shadow border-primary text-start summary-card my-3">
+                <div class="card-body">
+                    <div class="d-flex w-100">
+                        <div class="col-8 pe-2">
+                            <div class="summary-title fs-5 border-bottom">Total Categories</div>
+                            <div class="summary-count text-end fw-bolder mt-3 px-4">{{ categories|intcomma }}</div>
+                        </div>
+                        <div class="col-4">
+                            <div class="summary-icon p-3 rounded border text-center bg-gradient bg-light">
+                                <i class="fa fa-list"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 col-md-4 col-sm-12 col-xs-12">
+            <div class="card rounded-0 shadow border-warning text-start summary-card my-3">
+                <div class="card-body">
+                    <div class="d-flex w-100">
+                        <div class="col-8 pe-2">
+                            <div class="summary-title fs-5 border-bottom">Total Buses</div>
+                            <div class="summary-count text-end fw-bolder mt-3 px-4">{{ products|intcomma }}</div>
+                        </div>
+                        <div class="col-4">
+                            <div class="summary-icon p-3 rounded border text-center bg-gradient bg-light">
+                                <i class="fa fa-bus fs-2"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 col-md-4 col-sm-12 col-xs-12">
+            <div class="card rounded-0 shadow border-success text-start summary-card my-3">
+                <div class="card-body">
+                    <div class="d-flex w-100">
+                        <div class="col-8 pe-2">
+                            <div class="summary-title fs-5 border-bottom">Total Upcoming Trip</div>
+                            <div class="summary-count text-end fw-bolder mt-3 px-4">{{ upcoming_trip|intcomma }}</div>
+                        </div>
+                        <div class="col-4">
+                            <div class="summary-icon p-3 rounded border text-center bg-gradient bg-light">
+                                <i class="fa fa-file-invoice fs-2"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="card card-default rounded-0 shadow border border-dark">
+        <div class="card-body">
+            <div class="container-fluid text-center">
+                <h2 class="fw-bold">Welcome to Online Bus Ticket Reservation System</h2>
+                <hr>
+
+                <!-- Bus Related Quotes Section -->
+                <div class="row justify-content-center mt-4">
+                    <div class="col-md-3 col-sm-6 mb-3">
+                        <div class="quote-card bg-primary text-white shadow-sm h-100">
+                            <p class="m-0">“Travel made easy – book your bus tickets anytime, anywhere.”</p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 col-sm-6 mb-3">
+                        <div class="quote-card bg-success text-white shadow-sm h-100">
+                            <p class="m-0">“Safe, reliable, and comfortable rides for every journey.”</p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 col-sm-6 mb-3">
+                        <div class="quote-card bg-warning text-dark shadow-sm h-100">
+                            <p class="m-0">“Connecting cities, bringing people closer — one bus at a time.”</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- End Bus Related Quotes Section -->
+
+                <!-- Amenities Section -->
+                <h3 class="mt-5 fw-bold">Bus Amenities</h3>
+                <div class="row justify-content-center mt-4">
+                    <div class="col-md-2 col-6 mb-3">
+                        <div class="amenity-card">
+                            <i class="fa fa-wifi fa-2x text-primary"></i>
+                            <p class="mt-2">Free WiFi</p>
+                        </div>
+                    </div>
+                    <div class="col-md-2 col-6 mb-3">
+                        <div class="amenity-card">
+                            <i class="fa fa-snowflake fa-2x text-info"></i>
+                            <p class="mt-2">Air Conditioning</p>
+                        </div>
+                    </div>
+                    <div class="col-md-2 col-6 mb-3">
+                        <div class="amenity-card">
+                            <i class="fa fa-plug fa-2x text-success"></i>
+                            <p class="mt-2">Charging Point</p>
+                        </div>
+                    </div>
+                  
+                </div>
+                <!-- End Amenities Section -->
+
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</section>
+
+<style>
+    .quote-card {
+        border-radius: 12px;
+        padding: 20px;
+        font-size: 1rem;
+        font-weight: 500;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        cursor: pointer;
+    }
+    .quote-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+    }
+    .amenity-card {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 20px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        cursor: pointer;
+    }
+    .amenity-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+        background: #ffffff;
+    }
+    .amenity-card p {
+        margin: 0;
+        font-weight: 500;
+    }
+</style>
+
+</div>
+{% endblock pageContent %}

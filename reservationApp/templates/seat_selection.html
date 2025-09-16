@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block pageContent %}
+<h2>Seat Selection for Schedule: {{ schedule.bus.bus_number }}</h2>
+<p>Date: {{ schedule.schedule }}</p>
+
+<div class="bus-container">
+  <div class="bus">
+    <div class="driver">Driver 🧑‍✈️</div>
+    <div id="seat-layout"></div>
+  </div>
+</div>
+
+<!-- Selected Seats Display -->
+<div id="selected-seats">Selected Seats: None</div>
+
+<!-- Booking Form -->
+<form id="seat-form" method="GET" action="{% url 'manage-booking' schedule.id %}">
+    <input type="hidden" name="seats" id="selected_seats_input">
+    <button type="submit" id="book-btn" class="btn btn-primary mt-3">Book Now</button>
+</form>
+
+<style>
+  body { font-family: Arial, sans-serif; background: #f8f9fa; text-align: center; }
+  h2 { margin: 20px; }
+  .bus-container { display: flex; justify-content: center; margin-top: 20px; }
+  .bus {
+    background: #fff; padding: 20px; border-radius: 10px;
+    box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
+  }
+  .driver { text-align: center; margin-bottom: 15px; font-size: 14px; font-weight: bold; color: #555; }
+  .row { display: flex; justify-content: center; align-items: center; margin: 8px 0; }
+  .seat {
+    width: 40px; height: 40px; border-radius: 6px;
+    border: 1px solid #444; background-color: #ccc; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: bold; transition: transform 0.2s;
+  }
+  .seat:hover { transform: scale(1.1); }
+  .seat.selected { background-color: #28a745; color: #fff; }
+  .seat.booked { background-color: #e74c3c; color: #fff; cursor: not-allowed; }
+  .seat.held { background-color: #f39c12; color: #fff; cursor: not-allowed; }
+  .aisle { width: 50px; } /* gap between left & right */
+  #selected-seats { margin-top: 20px; font-size: 16px; color: #333; }
+</style>
+
+<!-- Safely pass Python lists into JS -->
+{{ booked_seats|json_script:"booked-seats-data" }}
+{{ held_seats|json_script:"held-seats-data" }}
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  const seatLayout = document.getElementById("seat-layout");
+  const selectedSeatsDisplay = document.getElementById("selected-seats");
+  const selectedSeatsInput = document.getElementById("selected_seats_input");
+  let selectedSeats = [];
+
+  // ✅ Safe JSON from Django
+  const bookedSeats = JSON.parse(document.getElementById("booked-seats-data").textContent);
+  const heldSeats = JSON.parse(document.getElementById("held-seats-data").textContent);
+
+  let seatNumber = 1;
+
+  // Generate seat layout (10 rows × 4 seats = 40 seats → 2+2 format)
+  for (let row = 0; row < 10; row++) {
+    const rowDiv = document.createElement("div");
+    rowDiv.classList.add("row");
+
+    // Left side (2 seats)
+    for (let i = 0; i < 2; i++) {
+      rowDiv.appendChild(createSeat(seatNumber++));
+    }
+
+    // Aisle space
+    const aisle = document.createElement("div");
+    aisle.classList.add("aisle");
+    rowDiv.appendChild(aisle);
+
+    // Right side (2 seats)
+    for (let i = 0; i < 2; i++) {
+      rowDiv.appendChild(createSeat(seatNumber++));
+    }
+
+    seatLayout.appendChild(rowDiv);
+  }
+
+  function createSeat(num) {
+    const seat = document.createElement("div");
+    seat.classList.add("seat");
+    seat.textContent = num;
+
+    if (bookedSeats.includes(num)) {
+      seat.classList.add("booked");
+    } else if (heldSeats.includes(num)) {
+      seat.classList.add("held");
+    } else {
+      seat.addEventListener("click", () => toggleSeat(num, seat));
+    }
+    return seat;
+  }
+
+  function toggleSeat(num, seatEl) {
+    if (seatEl.classList.contains("selected")) {
+      seatEl.classList.remove("selected");
+      selectedSeats = selectedSeats.filter(s => s !== num);
+    } else {
+      seatEl.classList.add("selected");
+      selectedSeats.push(num);
+    }
+    updateSelectedSeats();
+  }
+
+  function updateSelectedSeats() {
+    selectedSeatsDisplay.textContent =
+      selectedSeats.length > 0 
+        ? "Selected Seats: " + selectedSeats.join(", ") 
+        : "Selected Seats: None";
+
+    // ✅ Update hidden input for form submission
+    selectedSeatsInput.value = selectedSeats.join(",");
+  }
+
+  // ✅ Prevent empty form submission
+  document.getElementById("seat-form").addEventListener("submit", function(e) {
+    if (selectedSeats.length === 0) {
+      e.preventDefault();
+      alert("Please select at least one seat.");
+    }
+  });
+});
+</script>
+
+{% endblock %}
